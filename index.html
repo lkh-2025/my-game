@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>外星人入侵 - 直接玩</title>
+    <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
+    <script defer src="https://pyscript.net/latest/pyscript.js"></script>
+    <py-config>
+        packages = ["pygame-web"]
+    </py-config>
+    <style>
+        body { background: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    </style>
+</head>
+<body>
+    <py-script>
+import pygame
+from pygame.locals import *
+
+# 游戏初始化（Web专用）
+WIDTH, HEIGHT = 1200, 800
+screen = pygame.display.set_mode_web((WIDTH, HEIGHT))
+pygame.display.set_caption("外星人入侵")
+
+# 飞船类（绿色方块，按左右键移动）
+class Ship:
+    def __init__(self):
+        self.image = pygame.Surface((50, 40))
+        self.image.fill((0, 255, 0))  # 绿色飞船
+        self.rect = self.image.get_rect(midbottom=(WIDTH//2, HEIGHT-10))
+        self.speed = 5
+    def update(self):
+        keys = pygame.key.get_pressed()
+        if keys[K_LEFT] and self.rect.left > 0: self.rect.x -= self.speed
+        if keys[K_RIGHT] and self.rect.right < WIDTH: self.rect.x += self.speed
+    def blitme(self): screen.blit(self.image, self.rect)
+
+# 计分板（右上角分数）
+class Scoreboard:
+    def __init__(self):
+        self.font = pygame.font.Font(None, 48)
+        self.score = 0
+    def show(self):
+        text = self.font.render(f"分数: {self.score}", True, (255,255,255))
+        screen.blit(text, (WIDTH-200, 20))
+        self.score += 1  # 每帧加1分（测试用）
+
+# 主游戏循环
+def main():
+    clock = pygame.time.Clock()
+    ship = Ship()
+    score = Scoreboard()
+    running = True
+    while running:
+        # 退出逻辑
+        for event in pygame.event.get():
+            if event.type == QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE):
+                running = False
+        # 更新画面
+        screen.fill((0,0,0))  # 黑色背景
+        ship.update()
+        ship.blitme()
+        score.show()
+        pygame.display.flip()
+        clock.tick(60)  # 60帧
+    pygame.quit()
+
+if __name__ == "__main__":
+    pygame.run(main)
+    </py-script>
+</body>
+</html>
